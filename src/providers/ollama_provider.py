@@ -1,9 +1,7 @@
 """Ollama-backed providers.
 
 Talks to a local (or remote) Ollama daemon over its plain HTTP API using
-aiohttp — no extra SDK dependency needed. This is the *preferred* backend per
-the assignment: it keeps model weights out of the Python process entirely,
-handles quantization/GGUF loading for us, and gives true incremental
+aiohttp — no extra SDK dependency needed. It keeps model weights out of the Python process entirely, handles quantization/GGUF loading for us, and gives true incremental
 streaming over NDJSON.
 
 Relevant endpoints (see https://github.com/ollama/ollama/blob/main/docs/api.md):

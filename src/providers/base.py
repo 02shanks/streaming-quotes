@@ -1,9 +1,5 @@
-"""Abstract interfaces that every inference backend must implement.
-
-Business logic (indexer, retriever, llm_client, rag_pipeline) only ever talks
-to these two interfaces. That is what makes swapping Ollama <-> HuggingFace
-(or adding a third backend later) a configuration change rather than a
-code change.
+"""
+Abstract interfaces that every inference backend must implement.
 """
 
 from abc import ABC, abstractmethod

@@ -1,8 +1,5 @@
-"""Loader for the externalized prompt files under ``prompts/``.
-
-Prompts live as plain text files (one concern per file) rather than as string
-literals buried in ``llm_client.py`` — so they can be read, diffed, and version-
-controlled in one place without touching Python. Files are read once and cached.
+"""
+Loader for the externalized prompt files under ``prompts/``.
 """
 
 from functools import lru_cache

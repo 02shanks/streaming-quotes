@@ -1,4 +1,4 @@
-"""Per-user / per-session structured logging with timing spans (requirement 7).
+"""Per-user / per-session structured logging with timing spans.
 
 Every query writes a JSON-lines record under ``<logging.dir>/<user>/<session>.jsonl``
 so you can reconstruct, for any session, exactly what happened: what was

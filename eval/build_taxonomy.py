@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """Derive a theme taxonomy over the whole corpus — the input to the golden set.
 
-The v2 evaluation labelled relevance with keyword heuristics at *scoring* time,
-which meant the "ground truth" was really a regex. This script instead does the
-labelling once, up front and visibly: it loads all feedback pairs, buckets each
-record into themes, and prints theme -> exact `feedback_record_id` lists. Those
-lists are what `eval/golden_set.yaml` is curated from, so the golden set holds
+This script does the labelling once, up front and visibly: it loads all feedback pairs, buckets each record into themes, and prints theme -> exact `feedback_record_id` lists. Those lists are what `eval/golden_set.yaml` is curated from, so the golden set holds
 **explicit ids** and the scorer does a plain set comparison.
 
 Usage:

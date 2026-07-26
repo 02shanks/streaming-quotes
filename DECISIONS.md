@@ -10,7 +10,7 @@ holds the **why**. Ordered by importance: **citations first**, then retrieval,
 models, evaluation, and supporting components.
 
 Everything runs on open-weight models via **Ollama** (preferred) or
-**HuggingFace** (fallback). No OpenAI dependency anywhere.
+**HuggingFace** (fallback).
 
 ---
 
@@ -128,11 +128,7 @@ present matters more than their order. That is why set metrics (P/R/F1) select
 the default, nDCG is only a tiebreak for k, and MRR is a diagnostic (it saturates
 at ~0.84 and can't discriminate).
 
-**Reranker:** implemented + unit-tested, **never benchmarked**. **Ollama has no native rerank endpoint** — it exposes
-only the embedding layer, not a cross-encoder's classification head, so there is
-no local substitute. Do not spend time trying to `ollama pull` a reranker; it
-won't score pairs through the API. Re-enable with `uv sync --extra rerank` where
-HF downloads work.
+**Reranker:** implemented + unit-tested, **never benchmarked**. **Ollama has no native rerank endpoint** — it exposes only the embedding layer, not a cross-encoder's classification head, so there is no local substitute. Do not spend time trying to `ollama pull` a reranker; it won't score pairs through the API. Re-enable with `uv sync --extra rerank` where HF downloads work.
 
 ---
 
@@ -145,8 +141,7 @@ HF downloads work.
   because qwen3 leaked an injection canary — a *safety* regression outweighs a
   verbatim gain for a trust tool. `gemma3:4b` was the speed floor (weakest quality,
   most hallucinations).
-- **v3 reasoning:** `gemma4:latest` (9.6 GB — it genuinely exists in the registry;
-  don't assume only gemma3/gemma3n do) wins **every** quality axis: 97% behaviour,
+- **v3 reasoning:** `gemma4:latest` (9.6 GB) wins **every** quality axis: 97% behaviour,
   97% citation-policy, 100% verbatim, 82% correctness, 0 hallucinations. Crucially
   its correctness (82%) ≈ the retrieval recall ceiling (81.6%), i.e. it cites
   essentially everything it is given. It costs ~1.8× total latency here (85%
@@ -210,8 +205,6 @@ it's one `eval.sweep --phase generation` command.
   `segmented`/`citation_first` methods depend on it.
 
 HuggingFace stays a first-class fallback behind the same provider interfaces.
-Note: in *this* environment HF can't download models at all, so only the Ollama
-path is exercised end-to-end.
 
 ---
 
@@ -259,7 +252,7 @@ when retrieval didn't run), so any turn is fully reconstructable. Verified acros
 
 ## Known limitations
 
-- **Reranker unmeasured** (env: no HF downloads + no Ollama rerank endpoint).
+- **Reranker unmeasured** (no Ollama rerank endpoint).
 - **Golden set small & single-author** (26 turns, 19 scored) — exact ids, but not
   multi-annotator; differences under ~0.03 F1 are noise.
 - **Latencies hardware-bound** (4 GB VRAM ⇒ model/embedder swapping); relative
