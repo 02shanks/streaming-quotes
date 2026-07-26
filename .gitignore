@@ -56,3 +56,6 @@ eval/results/*.json
 eval/results/*.jsonl
 eval/results/*.csv
 golden_set.yaml
+
+#md files
+PROBLEM_STATEMENT.md
