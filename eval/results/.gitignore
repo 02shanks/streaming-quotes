@@ -1,0 +1,4 @@
+# Evaluation sweep results - generated output, not source code
+*.json
+*.jsonl
+*.csv

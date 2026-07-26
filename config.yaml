@@ -1,0 +1,88 @@
+# =============================================================================
+# config.yaml — the single source of truth for the inline-quotes RAG system.
+#
+# Everything tunable lives here: which backend, which models, generation
+# hyper-parameters, the retrieval pipeline, multi-turn session policy, logging,
+# and the HTTP server. Changing behaviour is a config edit, never a code edit.
+# =============================================================================
+
+# Which inference backend to use: "ollama" (preferred) or "huggingface".
+backend: ollama
+
+# ------------------------------------------------------------------ providers
+ollama:
+  base_url: http://localhost:11434
+  chat_model: gemma4:e4b-mlx        # best citations: 100% verbatim, 82% correctness, 0 hallucinations
+                                   # (use gemma3n:e4b for ~2x lower total latency — REPORT.md §4.2)
+  embed_model: nomic-embed-text    # best F1/recall on the golden set (REPORT.md §3)
+  request_timeout: 180.0           # seconds; generous for cold model loads
+  keep_alive: 30m                  # keep weights resident between queries
+  num_parallel: 2                  # concurrent requests the daemon may batch
+
+huggingface:
+  chat_model: google/gemma-3-4b-it
+  embed_model: nomic-ai/nomic-embed-text-v1.5
+  device: cpu
+  max_new_tokens: 512
+  trust_remote_code: true
+  # HF_TOKEN is read from the environment (secret), not from this file.
+
+# --------------------------------------------------------------- generation
+generation:
+  temperature: 0.2                 # low: extractive, format-faithful output
+  top_p: 0.9
+  max_tokens: 800                  # num_predict cap for an answer
+  think: false                     # disable qwen3-style thinking for TTFT
+  # How the answer is produced and streamed:
+  #   segmented       -> constrained JSON segments {text, citations}, validated inline (default)
+  #   citation_first  -> same JSON but {citations, text}: ids stream first and are
+  #                      validated while the claim's prose streams
+  #   markdown        -> free-form markdown prose with [id] markers + blockquotes
+  streaming_method: segmented
+  # How citations are rendered under each claim:
+  #   inline     -> [feedback_record_id] markers + `> "quote" — id` blockquote
+  #                 directly under the claim (the PROBLEM_STATEMENT format; DEFAULT)
+  #   references -> compact `↳ S1✓` handles + a trailing References section
+  citation_style: references
+
+# ------------------------------------------------------------------- retrieval
+rag:
+  # dense | hybrid | hybrid_rerank
+  mode: dense                      # best F1 at k=5 on the golden set (hybrid wins only at k=3)
+  top_k: 5                         # recall 0.81 vs 0.65 at k=3 — end-to-end citation correctness is recall-capped
+  candidate_k: 30                  # per-retriever candidates before fusion (hybrid modes)
+  rrf_k: 60                        # Reciprocal Rank Fusion constant
+  # Weight applied to each retriever's RRF contribution (dense, sparse).
+  dense_weight: 1.0
+  sparse_weight: 1.0
+  rerank:
+    enabled: false                 # true == mode hybrid_rerank (cross-encoder)
+    model: BAAI/bge-reranker-base  # loaded lazily; needs the [rerank] extra
+    device: cpu
+    top_n: 20                      # rerank this many fused candidates
+  # Multi-turn: turn a follow-up into a standalone retrieval query.
+  contextualize:
+    enabled: true
+    # rewrite       -> one extra LLM call rewrites the follow-up (best recall)
+    # prepend       -> cheaply prepend recent user turns to the embed query
+    # none          -> embed the raw latest message
+    method: prepend
+
+# --------------------------------------------------------------------- session
+session:
+  max_turns_in_window: 6           # most recent turns kept verbatim
+  summarize_after_turns: 10        # older turns collapse into a running summary
+  max_history_tokens: 1500         # budget for history passed to the model
+  ttl_seconds: 1800                # idle sessions flushed after 30 min
+
+# --------------------------------------------------------------------- logging
+logging:
+  enabled: false
+  dir: logs                        # per-user/session JSONL written here
+  level: INFO
+  console: true                    # also mirror a summary line to stderr
+
+# ---------------------------------------------------------------------- server
+server:
+  host: 127.0.0.1
+  port: 8000
