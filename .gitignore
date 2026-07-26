@@ -43,14 +43,6 @@ data/
 # Jupyter Notebooks
 .ipynb_checkpoints/
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Pyre type checker
-.pyre/
-
 # Evaluation results
 eval/results/*.json
 eval/results/*.jsonl
