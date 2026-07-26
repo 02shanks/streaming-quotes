@@ -86,7 +86,7 @@ flowchart TD
     classDef p fill:#fef9c3,stroke:#eab308,color:#111;
 ```
 
-Text fallback (same flow, for viewers without mermaid):
+Textual Representation (same flow):
 
 ```
 config.yaml ─► src/config.py       (defaults < config.yaml < env < CLI flags)
